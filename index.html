@@ -183,7 +183,7 @@ tr.sel td{background:var(--accent-soft)}
 
   <p class="foot-note">Venta: importe con IVA, por fecha de entrega, con las devoluciones restadas. Tendencia de cierre: la venta dividida por los días hábiles que van y multiplicada por los del mes, o sea lo que se vendería si se sigue al mismo ritmo.
     Cobertura (en su solapa): clientes con compra neta en el mes; el total cuenta cada cliente una sola vez aunque compre varias marcas.
-    Días hábiles: de lunes a sábado.
+    Días hábiles: de lunes a viernes cuentan como día entero y el sábado como medio día; no cuentan los domingos ni los feriados en que no se trabaja (25/12 y 1/1).
     Facturación: todas las marcas, importe total con IVA, ventas y notas de débito menos devoluciones, por fecha de carga del pedido. Fuente: base propia de Gescom.</p>
 </div>
 
@@ -215,6 +215,7 @@ DE_SLUG.vendedor = VEN;
 
 const money = new Intl.NumberFormat('es-AR', { style: 'currency', currency: 'ARS', maximumFractionDigits: 0 });
 const int = new Intl.NumberFormat('es-AR', { maximumFractionDigits: 0 });
+const dia = new Intl.NumberFormat('es-AR', { maximumFractionDigits: 1 });
 const pct = new Intl.NumberFormat('es-AR', { style: 'percent', maximumFractionDigits: 0 });
 const fPct = (v) => (v == null ? '—' : pct.format(v));
 const nombreMes = (ym) => {
@@ -282,7 +283,7 @@ function kpis(d, modo = 'venta') {
       conPill(kpi('Cumplimiento de cobertura', fPct(d.cumpl_cob), ['Ritmo a hoy ', b(fPct(r)), ' · faltan ', b(int.format(d.faltan_cli)), ' clientes']), d.cumpl_cob));
   } else {
     wrap.append(
-      kpi('Venta del mes', money.format(d.venta), ['Con ', b(`${datos.habiles_hasta_hoy} de ${datos.habiles_mes}`), ' días hábiles'], 'accent'),
+      kpi('Venta del mes', money.format(d.venta), ['Con ', b(`${dia.format(datos.habiles_hasta_hoy)} de ${dia.format(datos.habiles_mes)}`), ' días hábiles'], 'accent'),
       kpi('Tendencia de cierre', money.format(tendencia(d)), [r < 1 ? 'Si sigue al ritmo de hoy' : 'Mes cerrado']));
   }
   return wrap;
@@ -736,7 +737,7 @@ function dibujar() {
   if (!datos) return;
   const hoy = new Date(datos.hoy + 'T12:00:00');
   document.getElementById('sub').replaceChildren(
-    'Venta de ', b(nombreMes(datos.mes)), ' y tendencia de cierre del mes. Van ', b(`${datos.habiles_hasta_hoy} de ${datos.habiles_mes}`), ' días hábiles.');
+    'Venta de ', b(nombreMes(datos.mes)), ' y tendencia de cierre del mes. Van ', b(`${dia.format(datos.habiles_hasta_hoy)} de ${dia.format(datos.habiles_mes)}`), ' días hábiles.');
   const al = datos.datos_al ? new Date(datos.datos_al) : null;
   document.getElementById('estado').textContent = al
     ? 'Base Gescom al ' + al.toLocaleString('es-AR', { day: 'numeric', month: 'numeric', hour: '2-digit', minute: '2-digit', timeZone: 'America/Argentina/Buenos_Aires' })

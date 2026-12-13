@@ -22,8 +22,8 @@ Criterios:
                el promedio de clientes por mes de esos mismos meses.
     vendedores en cada marca aparecen todos los que vendieron alguna de estas
                marcas en el mes o en los de referencia, aunque sea en cero.
-    ritmo      dias habiles (lunes a sabado, sin feriados) transcurridos sobre
-               los del mes.
+    ritmo      dias habiles transcurridos sobre los del mes: lunes a viernes
+               cuentan 1, el sabado medio dia, sin domingos ni FERIADOS.
     facturacion todas las marcas, no solo estas: importe total con IVA, VEN y
                DEB menos devoluciones, por FECHA DE CARGA (fecha de pedido). Es el
                criterio del cuadro "Facturacion por empresa" del portal.
@@ -170,11 +170,21 @@ def mes_anterior(ym):
     return f"{y - 1}-12" if m == 1 else f"{y}-{m - 1:02d}"
 
 
+# Dias que no se trabaja (feriados en que no se sale a vender)
+FERIADOS = {"2026-12-25", "2027-01-01"}
+
+
+def peso_dia(d):
+    """Lunes a viernes cuenta 1, el sabado medio dia, domingo y feriados 0."""
+    if d.weekday() == 6 or d.isoformat() in FERIADOS:
+        return 0
+    return 0.5 if d.weekday() == 5 else 1
+
+
 def habiles(ym, hoy):
     y, m = map(int, ym.split("-"))
     dias = [dt.date(y, m, d) for d in range(1, calendar.monthrange(y, m)[1] + 1)]
-    lab = [d for d in dias if d.weekday() != 6]
-    return len(lab), sum(1 for d in lab if d <= hoy)
+    return sum(peso_dia(d) for d in dias), sum(peso_dia(d) for d in dias if d <= hoy)
 
 
 def fila(objetivo, venta, cob_obj, cob_act):
